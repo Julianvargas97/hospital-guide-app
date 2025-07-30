@@ -1,0 +1,237 @@
+.guide-container {
+  background-color: #f7f9fc;
+  min-height: 100vh;
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  background-color: #b4b6b8; 
+}
+
+.guide-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.1),
+    rgba(247, 249, 252, 0.1)
+  );
+}
+
+.guide-container > * {
+  position: relative;
+  z-index: 1;
+}
+
+.MuiStepper-root {
+  width: 100%;
+  max-width: 900px;
+  margin-bottom: 2.5rem !important;
+}
+
+.MuiStepLabel-label {
+  font-weight: 600;
+  color: #555 !important;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.MuiStepLabel-label.Mui-active {
+  color: #385a7e !important;
+}
+
+.MuiStepConnector-line {
+  border-color: #c1c8d4 !important;
+  border-top-width: 2px;
+}
+
+.MuiStepIcon-root {
+  color: #c1c8d4 !important; 
+  font-size: 1.8rem !important;
+}
+
+.MuiStepIcon-root.Mui-active {
+  color: #6a4c93 !important;
+}
+
+.MuiStepIcon-root.Mui-completed {
+  color: #78b986 !important;
+}
+
+.guide-step-card {
+  width: 100%;
+  max-width: 950px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 2.5rem 3rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+.guide-step-card img {
+  max-width: 340px;
+  width: 100%;
+  border-radius: 14px;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.guide-step-card .quote {
+  font-style: italic;
+  color: #666;
+  margin-bottom: 2rem;
+}
+
+.guide-step-card h5 {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #385a7e; 
+  margin-bottom: 1.8rem;
+}
+
+.guide-step-card .normal-text {
+  font-size: 1rem;
+  color: #444;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.guide-step-card .subtitle {
+  font-weight: bold;
+  color: #385a7e;
+  margin-top: 1.5rem;
+  margin-bottom: 0.8rem;
+  text-align: left;
+}
+
+.guide-step-card .highlight {
+  background: #fef5d4; 
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #5c4a1d;
+  font-weight: 600;
+}
+
+.guide-step-card .MuiListItem-root {
+  background: transparent; 
+  border-radius: 0; 
+  margin-bottom: 8px;
+  padding: 0.6rem 0; 
+  box-shadow: none; 
+  display: flex;
+  align-items: flex-start;
+  padding-left: 4px;
+}
+
+.guide-step-card .MuiListItemIcon-root {
+  min-width: 28px; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guide-buttons {
+  width: 100%;
+  max-width: 950px;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.guide-buttons .MuiButton-contained {
+  background: #385a7e; 
+  padding: 12px 32px;
+  font-weight: bold;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(56, 90, 126, 0.4);
+  transition: all 0.3s ease;
+}
+
+.guide-buttons .MuiButton-contained:hover {
+  background: #2f4764; 
+  box-shadow: 0 8px 20px rgba(56, 90, 126, 0.5);
+  transform: translateY(-2px);
+}
+
+.guide-buttons .MuiButton-outlined {
+  background: #385a7e; 
+  border: none; 
+  border-radius: 12px;
+  padding: 12px 32px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: all 0.3s ease;
+  color: #fff;
+}
+
+.guide-buttons .MuiButton-outlined:hover {
+  background: #2f4764;
+  transform: translateY(-2px);
+}
+
+.guide-container h4 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #2c3e50, #6a4c93);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 3px 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 600px) {
+  .guide-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .guide-container h4 {
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .MuiStepper-root {
+    margin-bottom: 1.5rem !important;
+  }
+
+  .guide-step-card {
+    padding: 1.2rem;
+    border-radius: 12px;
+  }
+
+  .guide-step-card img {
+    max-width: 180px;
+  }
+
+  .guide-step-card h5 {
+    font-size: 1.1rem;
+  }
+
+  .guide-step-card .normal-text,
+  .guide-step-card .subtitle,
+  .guide-step-card .highlight {
+    font-size: 0.9rem;
+  }
+
+  .guide-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .guide-buttons .MuiButton-contained,
+  .guide-buttons .MuiButton-outlined {
+    width: 100%;
+    padding: 10px;
+    font-size: 0.95rem;
+  }
+}
