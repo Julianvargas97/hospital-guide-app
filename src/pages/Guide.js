@@ -12,12 +12,15 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-  IconButton
+  IconButton,
+  RadioGroup,
+  FormControlLabel,
+  Radio,
 } from "@mui/material";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import "../styles/custom.css";
-import florFondo from "../assets/flor1.png";
+import florFondo from "../assets/Fondo.jpg";
 
 const steps = [
   {
@@ -180,47 +183,131 @@ const steps = [
     ],
     img: require("../assets/Colores.png"),
   },
+  {
+    title: "POR FAVOR RESPONDA EL SIGUIENTE TEST EDUCATIVO",
+    details: [
+      {
+        type: "question",
+        text: "¿La información es clara sobre el horario de visitas?",
+      },
+      {
+        type: "question",
+        text: "¿La información es clara sobre el consentimiento informado?",
+      },
+      {
+        type: "question",
+        text: "¿La información es clara sobre el cuidado del paciente?",
+      },
+    ],
+    img: null,
+  },
 ];
 
 function Guide() {
   const [activeStep, setActiveStep] = useState(0);
+  const [respuestasTest, setRespuestasTest] = useState({});
   const navigate = useNavigate();
   const currentStep = steps[activeStep];
-  const nombre = localStorage.getItem('nombre') || "Usuario";
+  const [error, setError] = useState("");
+  const nombreFamiliar = localStorage.getItem("nombreFamiliar") || "nombreFamiliar";
 
-
-  // 🔊 Función para narrar el contenido
   const speakText = () => {
     const texto = `${currentStep.title}. ${currentStep.details
       .map((d) => d.text)
       .join(". ")}`;
     const speech = new SpeechSynthesisUtterance(texto);
-    speech.lang = "es-ES"; // Español
-    window.speechSynthesis.cancel(); 
+    speech.lang = "es-ES";
+    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(speech);
   };
 
+  const enviarDatosAGoogleSheets = (respuestas) => {
+    const data = {
+      nombre: localStorage.getItem("nombre"),
+      cedula: localStorage.getItem("cedula"),
+      nombreFamiliar: localStorage.getItem("nombreFamiliar"),
+      funcionario: localStorage.getItem("funcionario"),
+      telefono1: localStorage.getItem("telefono1"),
+      telefono2: localStorage.getItem("telefono2"),
+      correo: localStorage.getItem("correo"),
+      respuestasTest: {
+        pregunta1:
+          respuestas["¿La información es clara sobre el horario de visitas?"],
+        pregunta2:
+          respuestas[
+            "¿La información es clara sobre el consentimiento informado?"
+          ],
+        pregunta3:
+          respuestas["¿La información es clara sobre el cuidado del paciente?"],
+      },
+    };
+
+    fetch(
+      "https://script.google.com/macros/s/AKfycbw57VHhH0HHYjmIPR0MEl_bJZAaFrrJ3g3lMkElib8udWYzWoMhcvv5vPkvT2ZDSHQbXg/exec",
+      {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
+  };
+
   const handleNext = () => {
-    if (activeStep === steps.length - 1) navigate("/success");
-    else setActiveStep((prev) => prev + 1);
+    if (activeStep === steps.length - 1) {
+      // Validar que todas las preguntas tengan respuesta
+      const preguntas = steps[activeStep].details
+        .filter((item) => item.type === "question")
+        .map((item) => item.text);
+
+      const sinResponder = preguntas.filter(
+        (pregunta) => !respuestasTest[pregunta]
+      );
+
+      if (sinResponder.length > 0) {
+        setError("Por favor, responde todas las preguntas antes de continuar.");
+        return;
+      }
+
+      setError(""); // Limpiar error si todo está bien
+
+      localStorage.setItem("respuestasTest", JSON.stringify(respuestasTest));
+      enviarDatosAGoogleSheets(respuestasTest);
+      navigate("/success");
+    } else {
+      setError("");
+      setActiveStep((prev) => prev + 1);
+    }
   };
 
   const handleBack = () => setActiveStep((prev) => prev - 1);
 
- 
+  const handleRespuesta = (pregunta, valor) => {
+    setRespuestasTest((prev) => ({
+      ...prev,
+      [pregunta]: valor,
+    }));
+  };
+
   return (
-  <div
-  className="guide-container"
-  style={{
-    background: `url(${florFondo}) center/cover no-repeat`, 
-    minHeight: "100vh", 
-    backgroundAttachment: "scroll", 
-    filter: "brightness(1.05) contrast(1.1)",
-    paddingBottom: "20px" 
-  }}
->
+    <div
+      className="guide-container"
+      style={{
+        backgroundImage: `url(${florFondo})`,
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "cover",
+        backgroundAttachment: "fixed",
+        height: "100vh",
+        overflowY: "auto",
+        paddingBottom: "20px",
+      }}
+    >
       <Typography variant="h4" align="center" gutterBottom>
-  ¡Hola {nombre}! Bienvenido a la GUIA EDUCATIVA DE ATENCIÓN      </Typography>
+        ¡Hola {nombreFamiliar}! Bienvenido a la GUÍA EDUCATIVA DE ATENCIÓN{" "}
+      </Typography>
       <Stepper activeStep={activeStep} alternativeLabel>
         {steps.map((_, index) => (
           <Step key={index}>
@@ -231,45 +318,49 @@ function Guide() {
 
       <Fade in={true} timeout={600}>
         <Paper
-  className="guide-step-card"
-  sx={{
-    background: "rgba(255, 255, 255, 0.95)",  
-    padding: "20px",
-    borderRadius: "12px",
-    border: "3px solid #6a4c93",             
-    boxShadow: "0 6px 25px rgba(0,0,0,0.5)",  
-    backdropFilter: "blur(6px)"               
-  }}
->
+          className="guide-step-card"
+          sx={{
+            background: "rgba(255, 255, 255, 0.95)",
+            padding: "20px",
+            borderRadius: "12px",
+            border: "3px solid #6a4c93",
+            boxShadow: "0 6px 25px rgba(0,0,0,0.5)",
+            backdropFilter: "blur(6px)",
+            marginTop: "20px",
+          }}
+        >
+          {currentStep.img && (
+            <img
+              src={currentStep.img}
+              alt={`Paso ${activeStep + 1}`}
+              style={{
+                maxWidth: "250px",
+                width: "100%",
+                display: "block",
+                margin: "0 auto",
+                borderRadius: "8px",
+              }}
+            />
+          )}
 
-          {/* Imagen centrada */}
-          <img 
-  src={currentStep.img} 
-  alt={`Paso ${activeStep + 1}`} 
-  style={{ 
-    maxWidth: "250px",   
-    width: "100%",       
-    display: "block",    
-    margin: "0 auto",    
-    borderRadius: "8px" 
-  }} 
-/>
-
-          
-          {/* Botón de audio */}
           <Box display="flex" justifyContent="flex-end">
-            <IconButton onClick={speakText} color="primary" aria-label="Escuchar">
+            <IconButton
+              onClick={speakText}
+              color="primary"
+              aria-label="Escuchar"
+            >
               <VolumeUpIcon />
             </IconButton>
           </Box>
 
-          <Typography className="quote">
-            "En el Hospital San José cuidamos tu mente con el mismo amor que tu salud"
+          <Typography className="quote" sx={{ mb: 2 }}>
+            "En el Hospital San José cuidamos tu mente con el mismo amor que tu
+            salud"
           </Typography>
 
-
-          <Typography variant="h5">{currentStep.title}</Typography>
-
+          <Typography variant="h5" gutterBottom>
+            {currentStep.title}
+          </Typography>
 
           <Box>
             {currentStep.details.map((item, idx) => {
@@ -281,36 +372,116 @@ function Guide() {
                         sx={{ color: "#6a4c93", fontSize: 18 }}
                       />
                     </ListItemIcon>
-                    <ListItemText primary={item.text} />
+                    <ListItemText
+                      primary={item.text}
+                      primaryTypographyProps={{
+                        fontWeight: "bold",
+                        fontSize: { xs: "1rem", sm: "1.1rem" },
+                      }}
+                    />
                   </ListItem>
                 );
               }
               if (item.type === "subtitle") {
                 return (
-                  <Typography key={idx} className="subtitle">
+                  <Typography
+                    key={idx}
+                    sx={{
+                      fontWeight: "bold",
+                      fontSize: { xs: "1rem", sm: "1.2rem" },
+                      mt: 2,
+                    }}
+                  >
                     {item.text}
                   </Typography>
                 );
               }
               if (item.type === "highlight") {
                 return (
-                  <Typography key={idx} className="highlight">
+                  <Typography
+                    key={idx}
+                    sx={{
+                      fontWeight: "bold",
+                      fontSize: { xs: "1.1rem", sm: "1.3rem" },
+                      color: "#6a4c93",
+                      mt: 1,
+                    }}
+                  >
                     {item.text}
                   </Typography>
                 );
               }
-              return (
-                <Typography key={idx} className="normal-text">
-                  {item.text}
-                </Typography>
-              );
+              if (item.type === "text") {
+                return (
+                  <Typography
+                    key={idx}
+                    sx={{
+                      fontWeight: "bold",
+                      fontSize: { xs: "1rem", sm: "1.1rem" },
+                      mt: 1,
+                    }}
+                  >
+                    {item.text}
+                  </Typography>
+                );
+              }
+              if (item.type === "question") {
+                return (
+                  <Box key={idx} sx={{ mt: 3, textAlign: "center" }}>
+                    <Typography
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: { xs: "1rem", sm: "1.1rem" },
+                        mb: 1,
+                      }}
+                    >
+                      {item.text}
+                    </Typography>
+                    <RadioGroup
+                      row
+                      sx={{ justifyContent: "center" }}
+                      value={respuestasTest[item.text] || ""}
+                      onChange={(e) =>
+                        handleRespuesta(item.text, e.target.value)
+                      }
+                    >
+                      <FormControlLabel
+                        value="sí"
+                        control={<Radio />}
+                        label="Sí"
+                      />
+                      <FormControlLabel
+                        value="no"
+                        control={<Radio />}
+                        label="No (El personal del servicio lo orientará)"
+                      />
+                    </RadioGroup>
+                  </Box>
+                );
+              }
+
+              return null;
             })}
           </Box>
         </Paper>
       </Fade>
 
-      {/* Botones */}
-      <Box className="guide-buttons">
+      <Box
+        className="guide-buttons"
+        display="flex"
+        justifyContent="space-between"
+        sx={{ mt: 3, px: 2 }}
+      >
+        {error && (
+          <Typography
+            color="error"
+            align="center"
+            sx={{ mt: 2, fontWeight: "bold" }}
+          >
+            {error}
+          </Typography>
+        )}
+
         <Button
           disabled={activeStep === 0}
           onClick={handleBack}
