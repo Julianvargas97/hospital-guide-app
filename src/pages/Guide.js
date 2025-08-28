@@ -209,7 +209,8 @@ function Guide() {
   const navigate = useNavigate();
   const currentStep = steps[activeStep];
   const [error, setError] = useState("");
-  const nombreFamiliar = localStorage.getItem("nombreFamiliar") || "nombreFamiliar";
+  const nombreFamiliar =
+    localStorage.getItem("nombreFamiliar") || "nombreFamiliar";
 
   const speakText = () => {
     const texto = `${currentStep.title}. ${currentStep.details
@@ -221,39 +222,53 @@ function Guide() {
     window.speechSynthesis.speak(speech);
   };
 
-  const enviarDatosAGoogleSheets = (respuestas) => {
-    const data = {
-      nombre: localStorage.getItem("nombre"),
-      cedula: localStorage.getItem("cedula"),
-      nombreFamiliar: localStorage.getItem("nombreFamiliar"),
-      funcionario: localStorage.getItem("funcionario"),
-      telefono1: localStorage.getItem("telefono1"),
-      telefono2: localStorage.getItem("telefono2"),
-      correo: localStorage.getItem("correo"),
-      respuestasTest: {
-        pregunta1:
-          respuestas["¿La información es clara sobre el horario de visitas?"],
-        pregunta2:
-          respuestas[
-            "¿La información es clara sobre el consentimiento informado?"
-          ],
-        pregunta3:
-          respuestas["¿La información es clara sobre el cuidado del paciente?"],
-      },
-    };
-
-    fetch(
-      "https://script.google.com/macros/s/AKfycbw57VHhH0HHYjmIPR0MEl_bJZAaFrrJ3g3lMkElib8udWYzWoMhcvv5vPkvT2ZDSHQbXg/exec",
-      {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      }
-    );
+  const enviarDatosAGoogleSheets = async (respuestas) => {
+  const data = {
+    nombre: localStorage.getItem("nombre") || "",
+    cedula: localStorage.getItem("cedula") || "",
+    nombreFamiliar: localStorage.getItem("nombreFamiliar") || "",
+    funcionario: localStorage.getItem("funcionario") || "",
+    telefono1: localStorage.getItem("telefono1") || "",
+    telefono2: localStorage.getItem("telefono2") || "",
+    correo: localStorage.getItem("correo") || "",
+    respuestasTest: {
+      pregunta1:
+        respuestas["¿La información es clara sobre el horario de visitas?"] || "",
+      pregunta2:
+        respuestas["¿La información es clara sobre el consentimiento informado?"] || "",
+      pregunta3:
+        respuestas["¿La información es clara sobre el cuidado del paciente?"] || "",
+    },
   };
+
+  try {
+   const response = await fetch(
+  "https://script.google.com/macros/s/AKfycbwFaX8Ak8GUJhfY02dBk82BURpYUYZvhg6UnXqX70iBdvSD372LPXqE9zugw3HS1AUnyA/exec",
+  {
+    method: "POST",
+    headers: {
+  "Content-Type": "text/plain;charset=utf-8",
+},
+    body: JSON.stringify(data),
+  }
+);
+
+    console.log("Status de respuesta:", response.status);
+    const text = await response.text();
+    console.log("Respuesta Google Sheets:", text);
+
+    
+  if (!response.ok) {
+    throw new Error(`Error en la respuesta: ${response.status} ${text}`);
+  }
+
+    return true;
+  } catch (error) {
+    console.error("Error al enviar datos a Google Sheets:", error);
+    return false;
+  }
+};
+
 
   const handleNext = () => {
     if (activeStep === steps.length - 1) {
